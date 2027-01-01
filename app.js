@@ -10,10 +10,10 @@ async function load(){try{const{data:{session}}=await db.auth.getSession();if(!s
 const{data}=await db.from('profiles').select().eq('id',session.user.id).maybeSingle();if(!data||data.active===false){await db.auth.signOut();return login('هذا المستخدم ليس له صلاحية')}me=data;
 const R=await db.from('ref').select();if(R.error)throw R.error;const g=k=>R.data.find(x=>x.key==k)?.data||[];co=g('co');it=g('it');pr=g('pr');[tx,ords]=await Promise.all([all('tx'),all('orders')]);draw()}catch(e){$('m').textContent='تعذر الاتصال: '+e.message}}
 function login(m=''){$('n').innerHTML='';$('m').innerHTML=box('تسجيل الدخول',lab('اسم المستخدم','<input id="u" autocapitalize="none">')+lab('كلمة السر','<input id="pw" type="password">')+`<button class="go" data-a="login">دخول</button><p class="neg">${esc(m)}</p>`)}
-let users=[],ed=null,mode='dis',cv='',inv='',olines=[],head={},ip=null;
+let wp='المحافظة',users=[],ed=null,mode='dis',cv='',inv='',olines=[],head={},ip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e});
 const alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-const trio=(t,d,p,a='')=>`<section ${a}><b>${esc(t)}</b><div class="trio"><div><small>الإجمالي</small>${f(d)}</div><div><small>السداد</small>${f(p)}</div><div class="${d-p<0?'neg':''}"><small>المتبقي</small><b>${f(d-p)}</b></div></div></section>`;
+const n0=x=>Math.round(x).toLocaleString('en-US'),card=(t,d,p,a='')=>{const pc=d?Math.min(100,Math.max(0,Math.round(p/d*100))):0;return `<section ${a}><b>${esc(t)}</b><small> المتبقي</small><div class="rest ${d-p<0?'neg':''}">${n0(d-p)}</div><div class="row">الإجمالي<span>${n0(d)}</span></div><div class="row">المسدد<span>${n0(p)}</span></div><progress max="100" value="${pc}"></progress> <small>${pc}%</small></section>`},trio=card;
 const btn=(a,v,t,c='')=>`<button class="${c}" data-a="${a}" data-v="${esc(v)}">${t}</button>`;
 const list=(a,act)=>a.map((l,i)=>row(l.item,`${l.total!=null?f(l.total):''} ${btn(act,i,'مسح')}`,f(l.qty)+' '+l.unit)).join('');
 const groups=c=>{const g={};tx.filter(r=>r.party==c&&r.kind=='dis').forEach(r=>(g[r.inv]=g[r.inv]||[]).push(r));return g};
@@ -23,10 +23,17 @@ const userForm=u=>{const i=u.id||'new';return `<details><summary class="row">${u
 const who=r=>[r.by_name&&'سجلها '+r.by_name,r.cancelled&&r.cancelled_by&&'ألغاها/عدلها '+r.cancelled_by].filter(Boolean).join(' · ');
 const secStock=()=>{const a=live('sup').filter(r=>r.party!='المحافظة');return it.map(i=>{const x=a.filter(r=>r.item==i[0]);return x.length?row(i[0],f(sum(x,'total')),f(sum(x,'base_qty'))+' '+i[1]):''}).join('')+row('الإجمالي',f(sum(a,'total')))};
 const V={
+w(){const a=live('sup').filter(r=>r.party!=(wp=='المحافظة'?'القطاع':'المحافظة'));
+return btn('tab','h','→ الرئيسية')+`<div class="big">${['المحافظة','القطاع'].map(p=>btn('wp',p,p,wp==p?'go':'')).join('')}</div>`+it.map(i=>{const x=a.filter(r=>r.item==i[0]).sort((a,b)=>a.date.localeCompare(b.date));if(!x.length)return '';const g={};
+x.forEach(r=>{const k=Math.round(r.total/r.base_qty*100)/100,o=g[k]=g[k]||{k,q:0,t:0,from:r.date};o.q+=+r.base_qty;o.t+=+r.total;o.to=r.date});
+const l=Object.values(g).sort((a,b)=>b.to.localeCompare(a.to));
+return `<details><summary class="row">${esc(i[0])}<span>${f(sum(x,'base_qty'))} ${esc(i[1])}<br><small>آخر سعر ${f(l[0].k)}</small></span></summary>${l.map(o=>row('سعر '+f(o.k),f(o.q)+' '+i[1],`القيمة ${f(o.t)} · ${o.from==o.to?o.from:'من '+o.from+' إلى '+o.to}`)).join('')}</details>`}).join('')},
+p(){return btn('tab','h','→ الرئيسية')+(has('price')?' '+btn('tab','pe','✏️ تعديل الأسعار','go'):'')+box('آخر الأسعار',it.map(i=>{const p=price(i[0],today());return row(i[0],p?f(p[2])+' / '+i[1]:'—',p&&i[2]&&i[3]>1?f(p[2]/i[3])+' / '+i[2]:'')}).join(''))},
+pe(){if(!has('price'))return V.p();return btn('tab','p','→ الأسعار')+box('إضافة أو تصحيح سعر',entryItem()+inp('prd','يسري من',today(),'date')+inp('prv','سعر الوحدة الأساسية','','number')+btn('price','','حفظ السعر','go')+'<small>لتصحيح سعر: اختر نفس الصنف ونفس التاريخ واكتب السعر الصح.</small>')
++box('سجل الأسعار',it.map(i=>`<details><summary class="row">${esc(i[0])}</summary>${pr.filter(p=>p[0]==i[0]).sort((a,b)=>b[1].localeCompare(a[1])).map(p=>row(p[1],f(p[2])+' '+btn('pdel',pr.indexOf(p),'مسح'))).join('')}</details>`).join(''))},
 m(){const adm=me.role=='admin',g={};tx.filter(r=>r.kind=='sup').forEach(r=>(g[r.inv]=g[r.inv]||[]).push(r));
 const sups=Object.entries(g).sort((a,b)=>b[0]-a[0]).map(([n,x])=>`<details><summary class="row">توريد ${n} · ${x[0].date}${x[0].cancelled?' (ملغاة)':''}<span>${f(sum(x,'total'))}</span></summary>${x.map(r=>row(r.item,f(r.total),f(r.base_qty))).join('')}<small>${esc(x[0].party)} ${esc(who(x[0]))}</small>${!x[0].cancelled&&has('edit')?btn('einv','sup,'+n,'تعديل')+' '+btn('cancel','sup,'+n,'إلغاء'):''}</details>`).join('');
 return box('فواتير التوريد',sups)
-+(has('price')?box('تحديث سعر',entryItem()+inp('prd','يسري من',today(),'date')+inp('prv','سعر الوحدة الأساسية','','number')+btn('price','','حفظ السعر','go')+`<details><summary class="row">الأسعار الحالية</summary>${it.map(i=>{const p=price(i[0],today());return row(i[0],p?f(p[2]):'—',i[1])}).join('')}</details>`):'')
 +(adm?box('شركة جديدة',inp('nc','اسم الشركة')+btn('addco','','إضافة'))+box('صنف جديد',inp('ni','اسم الصنف')+inp('nu','الوحدة الأساسية (طن، كرتونة…)')+inp('ns','الوحدة الفرعية (اختياري)')+inp('nf','عدد الفرعي في الأساسية',1,'number')+btn('addit','','إضافة')):'')
 +(adm?box('المستخدمين',users.map(userForm).join('')+userForm({})):'')
 +box('كلمة السر بتاعتي',inp('np','كلمة سر جديدة','','password')+btn('mypass','','تغيير'))},
@@ -34,9 +41,9 @@ h(){const a=co.map(acc),paid=sum(live('pay'),'total'),
 gov=sum(live('sup').filter(r=>r.party!='القطاع'),'total'),sec=sum(live('sup').filter(r=>r.party!='المحافظة'),'total'),cash=sum(live('pay').filter(r=>r.method=='نقدي'),'total');
 return (can()?`<div class="big">${btn('go','dis','🚚<br>توزيع','go')}${btn('go','sup','📦<br>توريد','go')}${btn('go','pay','💵<br>سداد','go')}</div>`:'')
 +trio('المحافظة',gov,paid)+trio('الشركات',sum(a,'d'),sum(a,'p'))+trio('القطاع',sec,paid-cash)
-+'<h3>حساب كل شركة</h3>'+a.sort((x,y)=>y.r-x.r).map(x=>trio(x.n,x.d,x.p,`data-a="co" data-v="${esc(x.n)}"`)).join('')
-+`<details><summary class="row">احتياطي المحافظة</summary>${it.map(i=>[i,stock(i[0])]).filter(x=>x[1]).map(([i,q])=>row(i[0],f(q),i[1])).join('')}</details>`
-+`<details><summary class="row">احتياطي القطاع (المنتجات)</summary>${secStock()}</details>`+`<small>نسخة 3${me.active===undefined?' · ⚠️ لم يتم تشغيل 4_upgrade.sql':''}</small>`+box('ملف Excel',btn('xl','','📊 سحب Excel','go')+`<p>${esc(msg)}</p>`)+btn('tab','m','⚙️ المزيد')+' '+(alone()?'':btn('install','','📲 تثبيت التطبيق','go')+' ')+btn('out','',`خروج (${esc(me.name)})`)},
++box('الشركات',a.sort((x,y)=>y.r-x.r).map(x=>`<div data-a="co" data-v="${esc(x.n)}">${row(x.n,n0(x.r)+' ‹')}</div>`).join(''))
++`<div class="big">${btn('tab','w','📦 الوارد بالأسعار')}${btn('tab','p','💲 الأسعار')}</div>`+`<details><summary class="row">احتياطي المحافظة</summary>${it.map(i=>[i,stock(i[0])]).filter(x=>x[1]).map(([i,q])=>row(i[0],f(q),i[1])).join('')}</details>`
++`<small>نسخة 4${me.active===undefined?' · ⚠️ لم يتم تشغيل 4_upgrade.sql':''}</small>`+box('ملف Excel',btn('xl','','📊 سحب Excel','go')+`<p>${esc(msg)}</p>`)+btn('tab','m','⚙️ المزيد')+' '+(alone()?'':btn('install','','📲 تثبيت التطبيق','go')+' ')+btn('out','',`خروج (${esc(me.name)})`)},
 c(){if(!sel)return '<h3>الشركات</h3>'+co.map(acc).map(x=>trio(x.n,x.d,x.p,`data-a="co" data-v="${esc(x.n)}"`)).join('');
 const a=acc(co.find(c=>c[0]==sel)),g=groups(sel),back=(v,t)=>btn('cv',v,'→ '+t);
 if(inv&&g[inv]){const x=g[inv];return back('inv','الفواتير')+box(`فاتورة ${inv} · ${x[0].date}${x[0].cancelled?' (ملغاة)':''}`,x.map(r=>row(r.item,f(r.total),`${r.qty!=null?f(r.qty)+' '+r.unit:f(r.base_qty)}${r.price?' × '+f(r.price):''}`)).join('')+row('الإجمالي',f(sum(x,'total')),who(x[0]))+(!x[0].cancelled&&has('edit')?btn('einv','dis,'+inv,'تعديل')+' '+btn('cancel','dis,'+inv,'إلغاء الفاتورة'):''))}
@@ -71,6 +78,8 @@ go(k){ed=null;if(tab!='c')sel='';mode=k;tab='a';lines=[];head={};draw();scrollTo
 epay(id){const r=tx.find(r=>r.id==id);ed={id:r.id};mode='pay';tab='a';head={dt:r.date,pa:r.party,am:r.total,mt:r.method,rc:r.receipt,py:r.payer};draw();scrollTo(0,0)},
 einv(x){const[k,n]=x.split(','),a=tx.filter(r=>r.kind==k&&r.inv==n&&!r.cancelled);ed={k,inv:+n};mode=k;tab='a';head={dt:a[0].date,[k=='dis'?'pa':'sr']:a[0].party};
 lines=a.map(r=>{const q=+(r.qty??r.base_qty);return{item:r.item,qty:q,unit:r.unit||it.find(i=>i[0]==r.item)[1],price:r.total/q,base_qty:+r.base_qty,total:+r.total}});draw();scrollTo(0,0)},
+wp(k){wp=k;draw()},
+async pdel(i){const p=pr[i];if(confirm(`مسح سعر ${p[0]} بتاريخ ${p[1]}؟`))await saveRef('pr',pr.filter((x,n)=>n!=i))},
 async price(){const n=v('pit'),d=v('prd'),p=+v('prv');if(!(p>0))return alert('أدخل السعر');if(!confirm(`سعر ${n} = ${f(p)} من ${d}؟`))return;await saveRef('pr',[...pr.filter(x=>!(x[0]==n&&x[1]==d)),[n,d,p]])},
 async addco(){const n=v('nc').trim();if(!n||co.some(c=>c[0]==n))return alert('اسم فارغ أو مكرر');if(co.length>=30)return alert('ملف Excel يتسع 30 شركة');await saveRef('co',[...co,[n,0]])},
 async addit(){const n=v('ni').trim(),u=v('nu').trim();if(!n||!u||it.some(i=>i[0]==n))return alert('بيانات ناقصة أو صنف مكرر');await saveRef('it',[...it,[n,u,v('ns').trim(),+v('nf')||1,0]])},
