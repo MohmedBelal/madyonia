@@ -43,7 +43,7 @@ return (true?`<div class="big">${btn('go','dis','🚚<br>توزيع','go')}${btn
 +trio('المحافظة',gov,paid)+trio('الشركات',sum(a,'d'),sum(a,'p'))+trio('القطاع',sec,paid-cash)
 +box('الشركات',a.sort((x,y)=>y.r-x.r).map(x=>`<div data-a="co" data-v="${esc(x.n)}">${row(x.n,n0(x.r)+' ‹')}</div>`).join(''))
 +`<div class="big">${btn('tab','w','📦 الوارد بالأسعار')}${btn('tab','p','💲 الأسعار')}</div>`+`<details><summary class="row">احتياطي المحافظة</summary>${it.map(i=>[i,stock(i[0])]).filter(x=>x[1]).map(([i,q])=>row(i[0],f(q),i[1])).join('')}</details>`
-+`<small>نسخة 6${me.active===undefined?' · ⚠️ لم يتم تشغيل 4_upgrade.sql':''}</small>`+box('ملف Excel',btn('xl','','📊 سحب Excel','go')+`<p>${esc(msg)}</p>`)+btn('tab','m','⚙️ المزيد')+' '+(alone()?'':btn('install','','📲 تثبيت التطبيق','go')+' ')+btn('out','',`خروج (${esc(me.name)})`)},
++`<small>نسخة 7${me.active===undefined?' · ⚠️ لم يتم تشغيل 4_upgrade.sql':''}</small>`+box('ملف Excel',btn('xl','','📊 سحب Excel','go')+`<p>${esc(msg)}</p>`)+btn('tab','m','⚙️ المزيد')+' '+(alone()?'':btn('install','','📲 تثبيت التطبيق','go')+' ')+btn('out','',`خروج (${esc(me.name)})`)},
 c(){if(!sel)return '<h3>الشركات</h3>'+co.map(acc).map(x=>trio(x.n,x.d,x.p,`data-a="co" data-v="${esc(x.n)}"`)).join('');
 const a=acc(co.find(c=>c[0]==sel)),g=groups(sel),back=(v,t)=>btn('cv',v,'→ '+t);
 if(inv&&g[inv]){const x=g[inv];return back('inv','الفواتير')+box(`فاتورة ${inv} · ${x[0].date}${x[0].cancelled?' (ملغاة)':''}`,x.map(r=>row(r.item,f(r.total),`${r.qty!=null?f(r.qty)+' '+r.unit:f(r.base_qty)}${r.price?' × '+f(r.price):''}`)).join('')+row('الإجمالي',f(sum(x,'total')),who(x[0]))+(!x[0].cancelled&&has('edit')?btn('einv','dis,'+inv,'تعديل')+' '+btn('cancel','dis,'+inv,'إلغاء الفاتورة'):''))}
@@ -149,14 +149,14 @@ return `<div class="g3">${tile('go','dis','🚚','توزيع')}${tile('go','sup'
 +(can()&&nw?btn('tab','o',`🔔 طلبيات جديدة: ${nw}`,'go'):'')
 +kpi('🏢','مديونية الشركات',sum(a,'d'),sum(a,'p'),'c1')+kpi('🏭','مديونية القطاع',S(r=>r.party!='المحافظة'),paid-cash,'c2')+kpi('🏛️','مديونية المحافظة',S(r=>r.party!='القطاع'),paid,'c3')
 +'<h3>الشركات</h3><div class="g2">'+a.sort((x,y)=>y.r-x.r).map(x=>tile('co',x.n,'🏢',`${esc(x.n)}<b>${n0(x.r)}</b>`)).join('')+'</div>'};
-V.x=()=>`<div class="g2">${tile('tab','w','📦','الوارد بالأسعار')}${tile('tab','p','💲','الأسعار')}${tile('more','sups','🧾','فواتير التوريد')}${tile('more','stock','🏬','الاحتياطي')}${tile('xl','','📊','سحب Excel')}${me.role=='admin'?tile('more','users','👥','المستخدمين')+tile('more','add','➕','شركة أو صنف'):''}${tile('more','pw','🔑','كلمة السر')}${alone()?'':tile('install','','📲','تثبيت التطبيق')}${tile('out','','🚪','خروج')}</div><p>${esc(msg)}</p><small>نسخة 6</small>`;
+V.x=()=>`<div class="g2">${tile('tab','w','📦','الوارد بالأسعار')}${tile('tab','p','💲','الأسعار')}${tile('more','sups','🧾','فواتير التوريد')}${tile('more','stock','🏬','الاحتياطي')}${tile('xl','','📊','سحب Excel')}${me.role=='admin'?tile('more','users','👥','المستخدمين')+tile('more','add','➕','شركة أو صنف'):''}${tile('more','pw','🔑','كلمة السر')}${alone()?'':tile('install','','📲','تثبيت التطبيق')}${tile('out','','🚪','خروج')}</div><p>${esc(msg)}</p><small>نسخة 7</small>`;
 const M=V.m,KEY={sups:['فواتير التوريد'],users:['المستخدمين'],add:['شركة جديدة','صنف جديد'],pw:['كلمة السر بتاعتي']};
 V.m=()=>btn('tab','x','→ المزيد')+(ms=='stock'?box('احتياطي المحافظة',it.map(i=>[i,stock(i[0])]).filter(x=>x[1]).map(([i,q])=>row(i[0],f(q),i[1])).join('')||'<p>لا يوجد</p>'):M().split(/(?=<section)/).filter(p=>KEY[ms].some(k=>p.includes(k+'<'))).join(''));
 userForm=u=>{const i=u.id||'new';return `<details><summary class="row">${u.id?esc(u.name)+' · '+TYPES[u.role]+(u.active?'':' (موقوف)'):'＋ مستخدم جديد'}</summary>${u.id?'':inp('un_new','اسم الدخول (إنجليزي)')}${inp('nm_'+i,'الاسم',u.name||'')}${pick('rl_'+i,'النوع',['مستخدم','مدير','شركة'],u.id?TYPES[u.role]:'مستخدم')}<b>صلاحيات المستخدم</b> <small>(من غير علامات = متفرج)</small>${Object.entries(PERMS).map(([k,t])=>`<div><input type="checkbox" id="p_${k}_${i}" ${u.perms?.includes(k)?'checked':''}> ${t}</div>`).join('')}<b>لو النوع شركة</b>${pick('cm_'+i,'الشركة',co.map(c=>c[0]),u.company)}<div><input type="checkbox" id="sd_${i}" ${u.show_debt?'checked':''}> تشوف مديونيتها</div>${u.id?`<div><input type="checkbox" id="ac_${i}" ${u.active?'checked':''}> الحساب شغال</div>`:''}${inp('pw_'+i,u.id?'كلمة سر جديدة':'كلمة السر','','password')}${btn('usave',i,'حفظ','go')}${u.id?' '+btn('upass',i,'تغيير كلمة السر'):''}</details>`};
 A.usave=async i=>{const neu=i=='new',role={'مدير':'admin','شركة':'company'}[v('rl_'+i)]||'viewer',c=role=='company',b={action:neu?'create':'update',id:i,name:v('nm_'+i).trim(),role,perms:role=='viewer'?Object.keys(PERMS).filter(k=>$(`p_${k}_${i}`).checked):[],company:c?v('cm_'+i):null,show_debt:c&&$('sd_'+i).checked,active:neu||$('ac_'+i).checked};
 if(neu){b.username=v('un_new').trim().toLowerCase();b.password=v('pw_new');if(!/^[a-z0-9._-]+$/.test(b.username)||b.password.length<6)return alert('اسم دخول إنجليزي وكلمة سر 6 حروف على الأقل')}
 if(!b.name)return alert('اكتب الاسم');await call(b)};
-A.more=async k=>{await A.tab('m');ms=k;draw()};
+A.more=async k=>{ms=k;await A.tab('m')};
 const lines_=o=>o.lines.map(l=>row(l.item,f(l.qty)+' '+l.unit)).join('');
 V.o=()=>{const comp=me.role=='company',c=sel||co[0][0],o=ords.find(o=>o.status=='open'&&o.company==c),old=ords.filter(o=>o.company==c&&o.status!='open').sort((a,b)=>b.id-a.id).slice(0,10),m={};
 ords.filter(o=>o.status=='open'||o.status=='approved').forEach(o=>o.lines.forEach(l=>m[l.item+'|'+l.unit]=(m[l.item+'|'+l.unit]||0)+l.qty));
@@ -170,6 +170,10 @@ draw=()=>{const comp=me.role=='company',type=me.role=='viewer'&&!me.perms?.lengt
 $('n').innerHTML=comp?'':[['h','🏠','الرئيسية'],['c','🏢','الشركات'],['o','📝','الطلبيات'],['x','☰','المزيد']].map(([k,i,t])=>`<button data-a="tab" data-v="${k}" class="${tab==k?'on':''}">${i}<br>${t}</button>`).join('');
 $('m').innerHTML=`<div class="hd">👤 <b>${esc(me.name)}</b><span>${type}</span>${comp?btn('out','','خروج'):''}</div>`+V[tab]();
 document.querySelectorAll('[data-a=go]').forEach(b=>{if(!has(b.dataset.v))b.remove()})};
+// زر الرجوع: كل شاشة تُسجل في تاريخ المتصفح
+const draw0=draw;
+draw=()=>{draw0();const st=[tab,tab=='c'?sel:'',cv,inv,tab=='m'?ms:'',tab=='a'?mode:''],k=st.join('|');if(history.state?.k!=k)history[history.state?'pushState':'replaceState']({k,st},'')};
+addEventListener('popstate',e=>{if(!e.state||!me)return;[tab,sel,cv,inv]=e.state.st;if(tab=='m')ms=e.state.st[4];if(tab=='a')mode=e.state.st[5];ed=null;lines=[];olines=[];head={};draw();scrollTo(0,0)});
 const load0=load;
 load=async()=>{try{const{data:{session}}=await db.auth.getSession(),p=session&&(await db.from('profiles').select().eq('id',session.user.id).maybeSingle()).data;
 if(!p||p.role!='company'||!p.active)return load0();me=p;const R=await db.from('ref').select();if(R.error)throw R.error;it=R.data.find(x=>x.key=='it')?.data||[];co=[[me.company,0]];pr=[];tx=[];sel=me.company;tab='o';ords=await all('orders');debt=(await db.rpc('my_debt')).data;draw()}catch(e){$('m').textContent='تعذر الاتصال: '+e.message}};
