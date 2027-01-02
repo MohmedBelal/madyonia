@@ -13,7 +13,7 @@ function login(m=''){$('n').innerHTML='';$('m').innerHTML=box('تسجيل الد
 let wp='المحافظة',users=[],ed=null,mode='dis',cv='',inv='',olines=[],head={},ip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e});
 const alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-const n0=x=>Math.round(x).toLocaleString('en-US'),card=(t,d,p,a='')=>{const pc=d?Math.min(100,Math.max(0,Math.round(p/d*100))):0;return `<section ${a}><b>${esc(t)}</b><small> المتبقي</small><div class="rest ${d-p<0?'neg':''}">${n0(d-p)}</div><div class="row">الإجمالي<span>${n0(d)}</span></div><div class="row">المسدد<span>${n0(p)}</span></div><progress max="100" value="${pc}"></progress> <small>${pc}%</small></section>`},trio=card;
+const n0=x=>Math.round(x).toLocaleString('en-US'),card=(t,d,p,a='')=>{const pc=d?Math.min(100,Math.max(0,Math.round(p/d*100))):0;return `<section ${a}><b>${esc(t)}</b><small> المتبقي</small><div class="rest ${d-p<0?'neg':''}">${n0(d-p)}</div><div class="row">الإجمالي<span>${n0(d)}</span></div><div class="row">المسدد<span>${n0(p)}</span></div><progress max="100" value="${pc}"></progress> <small>${pc}%</small></section>`};let trio=card;
 const btn=(a,v,t,c='')=>`<button class="${c}" data-a="${a}" data-v="${esc(v)}">${t}</button>`;
 const list=(a,act)=>a.map((l,i)=>row(l.item,`${l.total!=null?f(l.total):''} ${btn(act,i,'مسح')}`,f(l.qty)+' '+l.unit)).join('');
 const groups=c=>{const g={};tx.filter(r=>r.party==c&&r.kind=='dis').forEach(r=>(g[r.inv]=g[r.inv]||[]).push(r));return g};
@@ -43,11 +43,11 @@ return (true?`<div class="big">${btn('go','dis','🚚<br>توزيع','go')}${btn
 +trio('المحافظة',gov,paid)+trio('الشركات',sum(a,'d'),sum(a,'p'))+trio('القطاع',sec,paid-cash)
 +box('الشركات',a.sort((x,y)=>y.r-x.r).map(x=>`<div data-a="co" data-v="${esc(x.n)}">${row(x.n,n0(x.r)+' ‹')}</div>`).join(''))
 +`<div class="big">${btn('tab','w','📦 الوارد بالأسعار')}${btn('tab','p','💲 الأسعار')}</div>`+`<details><summary class="row">احتياطي المحافظة</summary>${it.map(i=>[i,stock(i[0])]).filter(x=>x[1]).map(([i,q])=>row(i[0],f(q),i[1])).join('')}</details>`
-+`<small>نسخة 11${me.active===undefined?' · ⚠️ لم يتم تشغيل 4_upgrade.sql':''}</small>`+box('ملف Excel',btn('xl','','📊 سحب Excel','go')+`<p>${esc(msg)}</p>`)+btn('tab','m','⚙️ المزيد')+' '+(alone()?'':btn('install','','📲 تثبيت التطبيق','go')+' ')+btn('out','',`خروج (${esc(me.name)})`)},
++`<small>نسخة 15${me.active===undefined?' · ⚠️ لم يتم تشغيل 4_upgrade.sql':''}</small>`+box('ملف Excel',btn('xl','','📊 سحب Excel','go')+`<p>${esc(msg)}</p>`)+btn('tab','m','⚙️ المزيد')+' '+(alone()?'':btn('install','','📲 تثبيت التطبيق','go')+' ')+btn('out','',`خروج (${esc(me.name)})`)},
 c(){if(!sel)return '<h3>الشركات</h3>'+co.map(acc).map(x=>trio(x.n,x.d,x.p,`data-a="co" data-v="${esc(x.n)}"`)).join('');
 const a=acc(co.find(c=>c[0]==sel)),g=groups(sel),back=(v,t)=>btn('cv',v,'→ '+t);
 if(inv&&g[inv]){const x=g[inv];return back('inv','الفواتير')+box(`فاتورة ${inv} · ${x[0].date}${x[0].cancelled?' (ملغاة)':''}`,x.map(r=>row(r.item,f(r.total),`${r.qty!=null?f(r.qty)+' '+r.unit:f(r.base_qty)}${r.price?' × '+f(r.price):''}`)).join('')+row('الإجمالي',f(sum(x,'total')),who(x[0]))+(!x[0].cancelled&&has('edit')?btn('einv','dis,'+inv,'تعديل')+' '+btn('cancel','dis,'+inv,'إلغاء الفاتورة'):''))}
-if(cv=='inv')return back('',sel)+box('الفواتير',Object.entries(g).sort((a,b)=>b[0]-a[0]).map(([n,x])=>`<div data-a="open" data-v="${n}">${row('فاتورة '+n+(x[0].cancelled?' (ملغاة)':''),f(sum(x,'total'))+' ‹',x[0].date)}</div>`).join('')||'<p>لا توجد فواتير</p>');
+if(cv=='inv')return back('',sel)+box('الفواتير',Object.entries(g).sort((a,b)=>b[0]-a[0]).map(([n,x])=>`<button class="rowbtn" data-a="open" data-v="${n}">${row('فاتورة '+n+(x[0].cancelled?' (ملغاة)':''),f(sum(x,'total'))+' ‹',x[0].date)}</button>`).join('')||'<p>لا توجد فواتير</p>');
 if(cv=='pay')return back('',sel)+box('السداد',payRows(sel));
 return btn('tab','c','→ الشركات')+trio(sel,a.d,a.p)+`<div class="big">${btn('cv','inv','🧾<br>الفواتير')}${btn('cv','pay','💵<br>السداد')}${btn('tab','o','📝<br>الطلبية')}</div>`+(true?`<div class="big">${btn('go','dis','🚚<br>توزيع','go')}${btn('go','pay','💵<br>سداد جديد','go')}</div>`:'')},
 o(){const open=ords.filter(o=>o.status=='open'),m={};od.d=od.d||today();open.filter(o=>od.all?o.date<=od.d:o.date==od.d).forEach(o=>o.lines.forEach(l=>m[l.item+'|'+l.unit]=(m[l.item+'|'+l.unit]||0)+l.qty));
@@ -142,14 +142,20 @@ save(target,d)}
 let c=wb.getElementsByTagName('calcPr')[0];if(c){c.setAttribute('fullCalcOnLoad','1');save('xl/workbook.xml',wb)}
 const a=document.createElement('a');a.href=URL.createObjectURL(await z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='المديونية-'+today()+'.xlsx';a.click();msg='تم تنزيل الملف';draw()}
 let ms='',debt=null;
-const box2=(t,x)=>`<div><small>${t}</small><b>${n0(x)}</b></div>`,kpi=(icon,t,d,p,c)=>`<section class="k ${c}"><b>${icon} ${t}</b><div class="rest">${n0(d-p)}</div><div class="g2">${box2('الإجمالي',d)}${box2('المسدد',p)}</div></section>`,tile=(a,v,i,t)=>btn(a,v,`<span>${i}</span>${t}`,'tile');
+let showGov=false;
+const kc=(t,d,p,c,a='')=>{const g=a?'button':'section';return `<${g} class="kc ${c}" ${a}><b>${t}</b>${[['الإجمالي',d],['السداد',p],['المتبقي',d-p]].map(([l,x])=>`<div class="ln"><span>${l}</span><span>${n0(x)}</span></div>`).join('')}</${g}>`},kpi=(icon,t,d,p,c)=>kc(icon+' '+t,d,p,c),tile=(a,v,i,t)=>btn(a,v,`<span>${i}</span>${t}`,'tile');
 const ST={open:'مفتوحة',approved:'معتمدة',done:'تم التوزيع',cancelled:'ملغية'},TYPES={admin:'مدير',company:'شركة',viewer:'مستخدم',entry:'مستخدم'};
 V.h=()=>{const a=co.map(acc),paid=sum(live('pay'),'total'),S=f=>sum(live('sup').filter(f),'total'),cash=sum(live('pay').filter(r=>r.method=='نقدي'),'total'),nw=ords.filter(o=>o.status=='open').length;
 return `<div class="g3">${tile('go','dis','🚚','توزيع')}${tile('go','sup','📦','توريد')}${tile('go','pay','💵','سداد')}</div>`
 +(can()&&nw?btn('tab','o',`🔔 طلبيات جديدة: ${nw}`,'go'):'')
-+kpi('🏢','مديونية الشركات',sum(a,'d'),sum(a,'p'),'c1')+kpi('🏭','مديونية القطاع',S(r=>r.party!='المحافظة'),paid-cash,'c2')+kpi('🏛️','مديونية المحافظة',S(r=>r.party!='القطاع'),paid,'c3')
-+'<h3>الشركات</h3><div class="g2">'+a.sort((x,y)=>y.r-x.r).map(x=>tile('co',x.n,'🏢',`${esc(x.n)}<b>${n0(x.r)}</b>`)).join('')+'</div>'};
-V.x=()=>`<div class="g2">${tile('tab','w','📦','الوارد بالأسعار')}${tile('tab','p','💲','الأسعار')}${tile('more','sups','🧾','فواتير التوريد')}${tile('more','stock','🏬','الاحتياطي')}${tile('xl','','📊','سحب Excel')}${me.role=='admin'?tile('more','users','👥','المستخدمين')+tile('more','add','➕','شركة أو صنف'):''}${tile('more','pw','🔑','كلمة السر')}${alone()?'':tile('install','','📲','تثبيت التطبيق')}${tile('out','','🚪','خروج')}</div><p>${esc(msg)}</p><small>نسخة 11</small>`;
++(()=>{const cd=sum(a,'d'),cp=sum(a,'p'),gd=S(r=>r.party!='القطاع'),diff=Math.abs(gd-cd)>1||Math.abs(paid-cp)>1;
+return kpi('🏢','مديونية الشركات',cd,cp,'c1')+kpi('🏭','مديونية القطاع',S(r=>r.party!='المحافظة'),paid-cash,'c2')
++(diff||showGov?(diff?'<small>⚠️ المحافظة مختلفة عن الشركات</small>':'')+kpi('🏛️','مديونية المحافظة',gd,paid,'c3'):'')+(diff?'':btn('gov','',showGov?'إخفاء المحافظة':'🏛️ إظهار المحافظة'))})()
++'<h3>الشركات</h3>'+a.sort((x,y)=>y.r-x.r).map(x=>kc('🏢 '+esc(x.n),x.d,x.p,'c4',`data-a="co" data-v="${esc(x.n)}"`)).join('')};
+A.gov=()=>{showGov=!showGov;draw()};
+// نفس الكارت في صفحة الشركات
+trio=(t,d,p,a='')=>kc('🏢 '+esc(t),d,p,'c4',a);
+V.x=()=>`<div class="g2">${tile('tab','o','📝','الطلبيات')}${tile('tab','w','📦','الوارد بالأسعار')}${tile('tab','p','💲','الأسعار')}${tile('more','sups','🧾','فواتير التوريد')}${tile('more','stock','🏬','الاحتياطي')}${tile('xl','','📊','سحب Excel')}${me.role=='admin'?tile('more','users','👥','المستخدمين')+tile('more','add','➕','شركة أو صنف'):''}${tile('more','pw','🔑','كلمة السر')}${alone()?'':tile('install','','📲','تثبيت التطبيق')}${tile('out','','🚪','خروج')}</div><p>${esc(msg)}</p><small>نسخة 15</small>`;
 const M=V.m,KEY={sups:['فواتير التوريد'],users:['المستخدمين'],add:['شركة جديدة','صنف جديد'],pw:['كلمة السر بتاعتي']};
 V.m=()=>btn('tab','x','→ المزيد')+(ms=='stock'?box('احتياطي المحافظة',it.map(i=>[i,stock(i[0])]).filter(x=>x[1]).map(([i,q])=>row(i[0],f(q),i[1])).join('')||'<p>لا يوجد</p>'):M().split(/(?=<section)/).filter(p=>KEY[ms].some(k=>p.includes(k+'<'))).join(''));
 userForm=u=>{const i=u.id||'new';return `<details><summary class="row">${u.id?esc(u.name)+' · '+TYPES[u.role]+(u.active?'':' (موقوف)'):'＋ مستخدم جديد'}</summary>${u.id?'':inp('un_new','اسم الدخول (إنجليزي)')}${inp('nm_'+i,'الاسم',u.name||'')}${pick('rl_'+i,'النوع',['مستخدم','مدير','شركة'],u.id?TYPES[u.role]:'مستخدم')}<b>صلاحيات المستخدم</b> <small>(من غير علامات = متفرج)</small>${Object.entries(PERMS).map(([k,t])=>`<div><input type="checkbox" id="p_${k}_${i}" ${u.perms?.includes(k)?'checked':''}> ${t}</div>`).join('')}<b>لو النوع شركة</b>${pick('cm_'+i,'الشركة',co.map(c=>c[0]),u.company)}<div><input type="checkbox" id="sd_${i}" ${u.show_debt?'checked':''}> تشوف مديونيتها</div>${u.id?`<div><input type="checkbox" id="ac_${i}" ${u.active?'checked':''}> الحساب شغال</div>`:''}${inp('pw_'+i,u.id?'كلمة سر جديدة':'كلمة السر','','password')}${btn('usave',i,'حفظ','go')}${u.id?' '+btn('upass',i,'تغيير كلمة السر'):''}</details>`};
@@ -194,6 +200,29 @@ A.refresh=async()=>{await load();alert('تم تحديث البيانات')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)fresh()});
 const draw1=draw;
 draw=()=>{draw1();if(!live_&&db.channel)live_=db.channel('live').on('postgres_changes',{event:'*',schema:'public'},fresh).subscribe();const h=document.querySelector('.hd');if(h)h.insertAdjacentHTML('beforeend','<button class="rf" data-a="refresh">🔄 تحديث</button>')};
+// الرئيسية بالشكل الجديد
+const COL=['#f97316','#0ea5e9','#8b5cf6','#ec4899','#14b8a6','#eab308','#ef4444','#22c55e'];
+const uc=(mark,t,d,p,o={})=>{const pc=d?Math.min(100,Math.max(0,Math.round(p/d*100))):0,g=o.a?'button':'section';return `<${g} class="uc ${o.hero?'hero2':''}" ${o.a||''}><div class="uh"><i style="background:${o.color||'#eef0ff'}">${mark}</i><b>${t}</b><em>اتسدد ${pc}%</em></div><div class="u3">${[['الإجمالي',d],['السداد',p],['المتبقي',d-p]].map(([l,x])=>`<div><small>${l}</small><span>${n0(x)}</span></div>`).join('')}</div><div class="ub"><u style="width:${pc}%"></u></div></${g}>`};
+V.h=()=>{const a=co.map((c,i)=>({...acc(c),col:COL[i%8]})),paid=sum(live('pay'),'total'),S=f=>sum(live('sup').filter(f),'total'),cash=sum(live('pay').filter(r=>r.method=='نقدي'),'total'),cd=sum(a,'d'),cp=sum(a,'p'),gd=S(r=>r.party!='القطاع'),diff=Math.abs(gd-cd)>1||Math.abs(paid-cp)>1,nw=ords.filter(o=>o.status=='open').length;
+return uc('🏢','مديونية الشركات',cd,cp,{hero:1,color:'#ffffff22'})
++`<div class="g3">${tile('go','dis','🚚','توزيع')}${tile('go','sup','📦','توريد')}${tile('go','pay','💵','سداد')}</div>`+(can()&&nw?btn('tab','o',`🔔 طلبيات جديدة: ${nw}`,'go'):'')
++uc('🏭','مديونية القطاع',S(r=>r.party!='المحافظة'),paid-cash)+(diff||showGov?uc('🏛️','مديونية المحافظة',gd,paid):'')+(diff?'':btn('gov','',showGov?'إخفاء المحافظة':'🏛️ إظهار المحافظة'))
++`<h3>الشركات</h3><input id="find" class="find" placeholder="🔍 دوّر على شركة" oninput="document.querySelectorAll('[data-a=co]').forEach(e=>e.hidden=!e.dataset.v.includes(this.value.trim()))">`
++a.sort((x,y)=>y.r-x.r).map(x=>uc(esc(x.n.replace(/^ال/,"")[0]),esc(x.n),x.d,x.p,{a:`data-a="co" data-v="${esc(x.n)}"`,color:'#eef0ff'})).join('')};
+// مطابقة التصميم المعتمد: أيقونات خطية ورأس ترحيبي
+const ti=n=>`<i class="ti ti-${n}"></i>`,draw2=draw;
+draw=()=>{draw2();if(me.role=='company')return;const h=document.querySelector('.hd');
+h.innerHTML=`<i class="av">${esc(me.name.replace(/^ال/,'')[0])}</i><div class="who"><b>أهلاً يا ${esc(me.name)}</b><small>${me.role=='viewer'&&!me.perms?.length?'متفرج':TYPES[me.role]}</small></div><button class="rf" data-a="refresh">${ti('refresh')}</button>`;
+$('n').innerHTML=[['tab','h','home','الرئيسية'],['tab','c','building-store','الشركات'],['go','sup','package','توريد'],['go','dis','truck-delivery','توزيع'],['tab','x','layout-grid','المزيد']].filter(x=>x[0]!='go'||has(x[1])).map(([a,v,i,t])=>`<button data-a="${a}" data-v="${v}" class="${a=='tab'?tab==v?'on':'':tab=='a'&&mode==v?'on':''}">${ti(i)}<br>${t}</button>`).join('');
+const put=(sel,a)=>document.querySelectorAll(sel).forEach((e,k)=>e.innerHTML=ti(a[k]||a[0]));
+put('.uh i',[...[...document.querySelectorAll('.uc')].map(c=>c.classList.contains('hero2')?'building-store':c.dataset.a?'building':c.textContent.includes('القطاع')?'building-factory-2':'building-bank')]);
+document.querySelectorAll('[data-a=go].tile').forEach(b=>b.innerHTML=ti({dis:'truck-delivery',sup:'package',pay:'cash'}[b.dataset.v])+{dis:'توزيع',sup:'توريد',pay:'سداد'}[b.dataset.v])};
+// الوضع الليلي: يتبع الموبايل لحد ما المستخدم يختار
+const root=document.documentElement,saved=()=>{try{return localStorage.getItem('theme')}catch(e){return null}};
+root.dataset.th=saved()||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+A.theme=()=>{const t=root.dataset.th=='dark'?'light':'dark';root.dataset.th=t;try{localStorage.setItem('theme',t)}catch(e){}draw()};
+const draw3=draw;
+draw=()=>{draw3();const h=document.querySelector('.hd');if(h)h.insertAdjacentHTML('beforeend',`<button class="rf th" data-a="theme" aria-label="الوضع الليلي">${root.dataset.th=='dark'?'☀️':'🌙'}</button>`)};
 const load0=load;
 load=async()=>{try{const{data:{session}}=await db.auth.getSession(),p=session&&(await db.from('profiles').select().eq('id',session.user.id).maybeSingle()).data;
 if(!p||p.role!='company'||!p.active)return load0();me=p;const R=await db.from('ref').select();if(R.error)throw R.error;it=R.data.find(x=>x.key=='it')?.data||[];co=[[me.company,0]];pr=[];tx=[];sel=me.company;tab='o';ords=await all('orders');debt=(await db.rpc('my_debt')).data;draw()}catch(e){$('m').textContent='تعذر الاتصال: '+e.message}};
